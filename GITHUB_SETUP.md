@@ -72,8 +72,8 @@ git commit -m "Initial release of Ceph Bob Configuration v1.0.0
 - Automated installation script
 - Skills infrastructure"
 
-# Add remote (replace with your actual repo URL)
-git remote add origin https://github.com/stzuraski898/ceph-bob-config.git
+# Add remote using SSH (recommended for key-based auth)
+git remote add origin git@github.com:stzuraski898/ceph-bob-config.git
 
 # Push to GitHub
 git branch -M main
@@ -117,11 +117,21 @@ cd /path/to/ceph
 curl -fsSL https://raw.githubusercontent.com/stzuraski898/ceph-bob-config/main/install.sh | bash
 ```
 
-Or manual installation:
+Or manual installation with HTTPS:
 
 ```bash
 cd /path/to/ceph
 git clone https://github.com/stzuraski898/ceph-bob-config.git .roo-temp
+cp -r .roo-temp/.roo .
+rm -rf .roo-temp
+./.roo/install.sh
+```
+
+Or with SSH (if they have GitHub SSH keys configured):
+
+```bash
+cd /path/to/ceph
+git clone git@github.com:stzuraski898/ceph-bob-config.git .roo-temp
 cp -r .roo-temp/.roo .
 rm -rf .roo-temp
 ./.roo/install.sh
@@ -201,18 +211,78 @@ The configuration remains in:
 - GitHub: https://github.com/stzuraski898/ceph-bob-config
 - Your Ceph repo: /home/szuraski/ceph/.roo/
 
+## SSH Key Setup (Recommended)
+
+### Check if you have SSH keys
+
+```bash
+ls -la ~/.ssh/
+# Look for id_rsa.pub, id_ed25519.pub, or similar
+```
+
+### If you don't have SSH keys, create them
+
+```bash
+# Generate new SSH key
+ssh-keygen -t ed25519 -C "your_email@example.com"
+
+# Press Enter to accept default location
+# Enter a passphrase (recommended) or press Enter for no passphrase
+
+# Start ssh-agent
+eval "$(ssh-agent -s)"
+
+# Add your key
+ssh-add ~/.ssh/id_ed25519
+```
+
+### Add SSH key to GitHub
+
+```bash
+# Copy your public key
+cat ~/.ssh/id_ed25519.pub
+# Copy the output
+```
+
+Then:
+1. Go to GitHub: https://github.com/settings/keys
+2. Click "New SSH key"
+3. Title: "Your Computer Name"
+4. Paste the key
+5. Click "Add SSH key"
+
+### Test SSH connection
+
+```bash
+ssh -T git@github.com
+# Should see: "Hi stzuraski898! You've successfully authenticated..."
+```
+
 ## Troubleshooting
 
 ### Authentication Issues
 
-If you get authentication errors:
+If you get authentication errors with SSH:
 
 ```bash
-# Use SSH instead of HTTPS
+# Check if SSH key is added to agent
+ssh-add -l
+
+# If not listed, add it
+ssh-add ~/.ssh/id_ed25519
+
+# Test GitHub connection
+ssh -T git@github.com
+```
+
+If using HTTPS and want to switch to SSH:
+
+```bash
+# Change remote URL to SSH
 git remote set-url origin git@github.com:stzuraski898/ceph-bob-config.git
 
-# Or configure GitHub CLI
-gh auth login
+# Verify
+git remote -v
 ```
 
 ### Permission Denied
